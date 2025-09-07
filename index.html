@@ -1,0 +1,790 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Tyco Final Year Project Groups</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            padding: 20px;
+        }
+        
+        .container {
+            max-width: 1400px;
+            margin: 0 auto;
+        }
+        
+        .header {
+            text-align: center;
+            margin-bottom: 40px;
+            background: rgba(255,255,255,0.95);
+            backdrop-filter: blur(10px);
+            padding: 40px;
+            border-radius: 20px;
+            box-shadow: 0 8px 32px rgba(0,0,0,0.1);
+        }
+        
+        .header h1 {
+            color: #2c5aa0;
+            font-size: 36px;
+            font-weight: 700;
+            margin: 0 0 15px 0;
+            text-transform: uppercase;
+            letter-spacing: 2px;
+        }
+        
+        .header p {
+            color: #666;
+            font-size: 18px;
+            margin: 0 0 20px 0;
+        }
+        
+        .live-indicator {
+            display: inline-flex;
+            align-items: center;
+            gap: 10px;
+            background: #10b981;
+            color: white;
+            padding: 8px 20px;
+            border-radius: 25px;
+            font-size: 14px;
+            font-weight: 600;
+        }
+        
+        .live-dot {
+            width: 8px;
+            height: 8px;
+            background: white;
+            border-radius: 50%;
+            animation: pulse 2s infinite;
+        }
+        
+        @keyframes pulse {
+            0% { opacity: 1; }
+            50% { opacity: 0.5; }
+            100% { opacity: 1; }
+        }
+        
+        .stats {
+            display: flex;
+            justify-content: center;
+            gap: 30px;
+            margin: 30px 0;
+            flex-wrap: wrap;
+        }
+        
+        .stat-item {
+            text-align: center;
+            padding: 20px 30px;
+            background: rgba(255,255,255,0.9);
+            border-radius: 15px;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.1);
+            min-width: 120px;
+        }
+        
+        .stat-number {
+            font-size: 32px;
+            font-weight: bold;
+            color: #2c5aa0;
+            display: block;
+        }
+        
+        .stat-label {
+            font-size: 14px;
+            color: #666;
+            margin-top: 5px;
+        }
+        
+        .connection-status {
+            position: fixed;
+            top: 20px;
+            right: 20px;
+            padding: 10px 20px;
+            border-radius: 25px;
+            font-size: 14px;
+            font-weight: 600;
+            color: white;
+            z-index: 1000;
+        }
+        
+        .connection-status.connected {
+            background: #10b981;
+        }
+        
+        .connection-status.disconnected {
+            background: #ef4444;
+        }
+        
+        .connection-status.connecting {
+            background: #f59e0b;
+        }
+        
+        .groups-container {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(380px, 1fr));
+            gap: 25px;
+            margin-top: 40px;
+        }
+        
+        .group-box {
+            border: none;
+            border-radius: 20px;
+            background: rgba(255,255,255,0.95);
+            backdrop-filter: blur(10px);
+            box-shadow: 0 8px 32px rgba(0,0,0,0.1);
+            overflow: hidden;
+            transition: all 0.3s ease;
+        }
+        
+        .group-box:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 12px 40px rgba(0,0,0,0.15);
+        }
+        
+        .group-box.filled {
+            background: rgba(16, 185, 129, 0.1);
+            border: 2px solid #10b981;
+        }
+        
+        .group-header {
+            background: linear-gradient(135deg, #2c5aa0, #1e3a8a);
+            color: white;
+            padding: 20px;
+            text-align: center;
+            font-weight: 700;
+            font-size: 18px;
+            position: relative;
+        }
+        
+        .group-box.filled .group-header {
+            background: linear-gradient(135deg, #10b981, #059669);
+        }
+        
+        .status-badge {
+            position: absolute;
+            right: 20px;
+            top: 50%;
+            transform: translateY(-50%);
+            padding: 6px 15px;
+            border-radius: 20px;
+            font-size: 12px;
+            font-weight: 600;
+            background: rgba(255,255,255,0.2);
+            backdrop-filter: blur(5px);
+        }
+        
+        .group-content {
+            padding: 30px;
+        }
+        
+        .form-group {
+            margin-bottom: 25px;
+        }
+        
+        .form-group label {
+            display: block;
+            font-weight: 600;
+            color: #2c5aa0;
+            margin-bottom: 10px;
+            font-size: 16px;
+        }
+        
+        .form-group input {
+            width: 100%;
+            padding: 15px 20px;
+            border: 2px solid #e1e5e9;
+            border-radius: 12px;
+            font-size: 16px;
+            background: white;
+            transition: all 0.3s ease;
+        }
+        
+        .form-group input:focus {
+            outline: none;
+            border-color: #2c5aa0;
+            box-shadow: 0 0 0 4px rgba(44, 90, 160, 0.1);
+        }
+        
+        .form-group input:disabled {
+            background: #f3f4f6;
+            cursor: not-allowed;
+        }
+        
+        .students-section {
+            background: #f8f9ff;
+            padding: 25px;
+            border-radius: 15px;
+            margin-top: 20px;
+        }
+        
+        .student-group {
+            margin-bottom: 20px;
+        }
+        
+        .student-group label {
+            font-size: 14px;
+            color: #666;
+            font-weight: 500;
+            margin-bottom: 8px;
+        }
+        
+        .action-buttons {
+            display: flex;
+            gap: 15px;
+            margin-top: 30px;
+        }
+        
+        .btn {
+            flex: 1;
+            padding: 15px 25px;
+            border: none;
+            border-radius: 12px;
+            font-size: 16px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+        
+        .btn-primary {
+            background: linear-gradient(135deg, #2c5aa0, #1e3a8a);
+            color: white;
+        }
+        
+        .btn-primary:hover:not(:disabled) {
+            transform: translateY(-2px);
+            box-shadow: 0 8px 25px rgba(44, 90, 160, 0.3);
+        }
+        
+        .btn-secondary {
+            background: #f3f4f6;
+            color: #374151;
+            border: 2px solid #e5e7eb;
+        }
+        
+        .btn-secondary:hover:not(:disabled) {
+            background: #e5e7eb;
+        }
+        
+        .btn:disabled {
+            opacity: 0.6;
+            cursor: not-allowed;
+        }
+        
+        .filled-display {
+            background: linear-gradient(135deg, #ecfdf5, #f0fdf4);
+            border: 2px solid #bbf7d0;
+            border-radius: 15px;
+            padding: 25px;
+            text-align: center;
+        }
+        
+        .filled-display h4 {
+            color: #059669;
+            margin: 0 0 20px 0;
+            font-size: 20px;
+            font-weight: 700;
+        }
+        
+        .filled-display .project-name {
+            font-weight: 700;
+            color: #374151;
+            margin-bottom: 20px;
+            font-size: 18px;
+            padding: 15px;
+            background: white;
+            border-radius: 10px;
+            border: 1px solid #bbf7d0;
+        }
+        
+        .filled-display .student-list {
+            list-style: none;
+            padding: 0;
+            margin: 0;
+        }
+        
+        .filled-display .student-list li {
+            padding: 12px 0;
+            color: #374151;
+            font-size: 16px;
+            font-weight: 500;
+            border-bottom: 1px solid #d1fae5;
+        }
+        
+        .filled-display .student-list li:last-child {
+            border-bottom: none;
+        }
+        
+        .filled-display .timestamp {
+            font-size: 12px;
+            color: #6b7280;
+            margin-top: 15px;
+        }
+        
+        .summary {
+            background: rgba(255,255,255,0.95);
+            backdrop-filter: blur(10px);
+            padding: 40px;
+            border-radius: 20px;
+            box-shadow: 0 8px 32px rgba(0,0,0,0.1);
+            margin-top: 50px;
+            text-align: center;
+        }
+        
+        .notification {
+            position: fixed;
+            bottom: 20px;
+            right: 20px;
+            padding: 15px 25px;
+            background: #10b981;
+            color: white;
+            border-radius: 12px;
+            box-shadow: 0 4px 20px rgba(16, 185, 129, 0.3);
+            transform: translateX(400px);
+            transition: transform 0.3s ease;
+            z-index: 1000;
+            max-width: 300px;
+        }
+        
+        .notification.show {
+            transform: translateX(0);
+        }
+        
+        .notification.error {
+            background: #ef4444;
+        }
+        
+        .loading {
+            text-align: center;
+            padding: 40px;
+            color: #666;
+        }
+        
+        .loading::after {
+            content: '';
+            width: 40px;
+            height: 40px;
+            border: 4px solid #f3f4f6;
+            border-top: 4px solid #2c5aa0;
+            border-radius: 50%;
+            display: inline-block;
+            animation: spin 1s linear infinite;
+            margin-left: 15px;
+        }
+        
+        @keyframes spin {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+        
+        @media (max-width: 768px) {
+            .groups-container {
+                grid-template-columns: 1fr;
+            }
+            
+            .header h1 {
+                font-size: 28px;
+            }
+            
+            .stats {
+                flex-direction: column;
+                align-items: center;
+                gap: 15px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <h1>Tyco Final Year Project Groups</h1>
+            <p>Real-time registration system with live database sync</p>
+            <div class="live-indicator">
+                <div class="live-dot"></div>
+                REAL-TIME DATABASE
+            </div>
+            <div class="stats">
+                <div class="stat-item">
+                    <span class="stat-number" id="filledGroups">0</span>
+                    <span class="stat-label">Groups Filled</span>
+                </div>
+                <div class="stat-item">
+                    <span class="stat-number" id="availableGroups">12</span>
+                    <span class="stat-label">Available Groups</span>
+                </div>
+                <div class="stat-item">
+                    <span class="stat-number" id="totalStudents">0</span>
+                    <span class="stat-label">Students Registered</span>
+                </div>
+            </div>
+        </div>
+        
+        <div class="connection-status connecting" id="connectionStatus">
+            🔄 Connecting to database...
+        </div>
+        
+        <div class="groups-container" id="groupsContainer">
+            <div class="loading">Loading groups from database...</div>
+        </div>
+        
+        <div class="summary">
+            <h3>📋 Instructions</h3>
+            <p><strong>Real-time sync:</strong> This system uses a live database. When you submit a group, it's instantly saved and visible to all other students across all devices. Choose an available group below, fill in your project name and all three team members' names, then click "Submit Group" to confirm your registration.</p>
+        </div>
+    </div>
+    
+    <div class="notification" id="notification"></div>
+
+    <!-- Firebase JavaScript SDK -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/firebase/9.23.0/firebase-app.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/firebase/9.23.0/firebase-database.min.js"></script>
+    
+    <script>
+        // Firebase Configuration - REPLACE WITH YOUR CONFIG
+        const firebaseConfig = {
+            apiKey: "AIzaSyBJ20jWVsxHBYlSZ3gBO0lj0a-fAOnVgi0",
+            authDomain: "tyco-project-groups.firebaseapp.com",
+            databaseURL: "https://tyco-project-groups-default-rtdb.firebaseio.com",
+            projectId: "tyco-project-groups",
+            storageBucket: "tyco-project-groups.firebasestorage.app",
+            messagingSenderId: "513318742735",
+            appId: "1:513318742735:web:928b3e51bc79084599a5ba"
+        };
+
+        // Check if Firebase config is set up
+        const isFirebaseConfigured = firebaseConfig.apiKey !== "your-api-key-here";
+
+        let groupsData = {};
+        let database;
+        let isConnected = false;
+
+        // Fallback to localStorage if Firebase not configured
+        const STORAGE_KEY = 'tyco_groups_data';
+
+        function updateConnectionStatus(status) {
+            const statusEl = document.getElementById('connectionStatus');
+            statusEl.className = `connection-status ${status}`;
+            
+            switch(status) {
+                case 'connected':
+                    statusEl.innerHTML = '🟢 Connected to database';
+                    isConnected = true;
+                    break;
+                case 'disconnected':
+                    statusEl.innerHTML = '🔴 Database disconnected';
+                    isConnected = false;
+                    break;
+                case 'connecting':
+                    statusEl.innerHTML = '🔄 Connecting to database...';
+                    isConnected = false;
+                    break;
+                default:
+                    statusEl.innerHTML = '📱 Using local storage mode';
+                    isConnected = false;
+            }
+        }
+
+        function showNotification(message, type = 'success') {
+            const notification = document.getElementById('notification');
+            notification.textContent = message;
+            notification.className = `notification ${type} show`;
+            
+            setTimeout(() => {
+                notification.classList.remove('show');
+            }, 4000);
+        }
+
+        // Initialize Firebase or fallback
+        async function initializeDatabase() {
+            if (isFirebaseConfigured) {
+                try {
+                    // Initialize Firebase
+                    const app = firebase.initializeApp(firebaseConfig);
+                    database = firebase.database();
+                    
+                    // Test connection
+                    database.ref('.info/connected').on('value', (snapshot) => {
+                        if (snapshot.val() === true) {
+                            updateConnectionStatus('connected');
+                            loadDataFromDatabase();
+                        } else {
+                            updateConnectionStatus('disconnected');
+                            loadDataFromLocalStorage();
+                        }
+                    });
+
+                    // Listen for real-time updates
+                    database.ref('groups').on('value', (snapshot) => {
+                        const data = snapshot.val();
+                        if (data) {
+                            groupsData = data;
+                            renderGroups();
+                            showNotification('📡 Groups updated from database!');
+                        }
+                    });
+
+                } catch (error) {
+                    console.error('Firebase initialization failed:', error);
+                    updateConnectionStatus('local');
+                    initializeLocalStorage();
+                }
+            } else {
+                updateConnectionStatus('local');
+                initializeLocalStorage();
+                showNotification('⚠️ Using local storage mode. Data won\'t sync across devices until Firebase is configured.', 'error');
+            }
+        }
+
+        function loadDataFromDatabase() {
+            if (!database) return;
+            
+            database.ref('groups').once('value')
+                .then((snapshot) => {
+                    const data = snapshot.val();
+                    if (data) {
+                        groupsData = data;
+                    } else {
+                        // Initialize database with empty groups
+                        groupsData = {};
+                        for (let i = 1; i <= 12; i++) {
+                            groupsData[i] = {
+                                filled: false,
+                                projectName: '',
+                                students: ['', '', ''],
+                                timestamp: null
+                            };
+                        }
+                        database.ref('groups').set(groupsData);
+                    }
+                    renderGroups();
+                })
+                .catch((error) => {
+                    console.error('Database load failed:', error);
+                    loadDataFromLocalStorage();
+                });
+        }
+
+        function saveDataToDatabase() {
+            if (database && isConnected) {
+                return database.ref('groups').set(groupsData);
+            }
+            return Promise.reject('Database not available');
+        }
+
+        function initializeLocalStorage() {
+            groupsData = {};
+            for (let i = 1; i <= 12; i++) {
+                groupsData[i] = {
+                    filled: false,
+                    projectName: '',
+                    students: ['', '', ''],
+                    timestamp: null
+                };
+            }
+
+            try {
+                const saved = localStorage.getItem(STORAGE_KEY);
+                if (saved) {
+                    groupsData = JSON.parse(saved);
+                }
+            } catch (error) {
+                console.error('LocalStorage load failed:', error);
+            }
+
+            renderGroups();
+        }
+
+        function loadDataFromLocalStorage() {
+            try {
+                const saved = localStorage.getItem(STORAGE_KEY);
+                if (saved) {
+                    groupsData = JSON.parse(saved);
+                    renderGroups();
+                }
+            } catch (error) {
+                console.error('LocalStorage load failed:', error);
+            }
+        }
+
+        function saveDataToLocalStorage() {
+            try {
+                localStorage.setItem(STORAGE_KEY, JSON.stringify(groupsData));
+            } catch (error) {
+                console.error('LocalStorage save failed:', error);
+            }
+        }
+
+        function createGroupHTML(groupNumber) {
+            const group = groupsData[groupNumber];
+            
+            if (group.filled) {
+                const timestamp = group.timestamp ? new Date(group.timestamp).toLocaleString() : '';
+                return `
+                    <div class="group-box filled">
+                        <div class="group-header">
+                            GROUP ${groupNumber}
+                            <span class="status-badge">COMPLETED ✓</span>
+                        </div>
+                        <div class="group-content">
+                            <div class="filled-display">
+                                <h4>🎉 Group Successfully Registered!</h4>
+                                <div class="project-name">📚 ${group.projectName}</div>
+                                <ul class="student-list">
+                                    <li>👨‍🎓 ${group.students[0]}</li>
+                                    <li>👨‍🎓 ${group.students[1]}</li>
+                                    <li>👨‍🎓 ${group.students[2]}</li>
+                                </ul>
+                                ${timestamp ? `<div class="timestamp">📅 Registered: ${timestamp}</div>` : ''}
+                            </div>
+                        </div>
+                    </div>
+                `;
+            } else {
+                return `
+                    <div class="group-box">
+                        <div class="group-header">
+                            GROUP ${groupNumber}
+                            <span class="status-badge">AVAILABLE</span>
+                        </div>
+                        <div class="group-content">
+                            <div class="form-group">
+                                <label>📚 Project Name:</label>
+                                <input type="text" id="project${groupNumber}" placeholder="Enter your project name" maxlength="100">
+                            </div>
+                            <div class="students-section">
+                                <div class="form-group">
+                                    <label>👥 Team Members (All 3 required):</label>
+                                </div>
+                                <div class="student-group">
+                                    <label>Student 1:</label>
+                                    <input type="text" id="student${groupNumber}_1" placeholder="Enter first student name" maxlength="50">
+                                </div>
+                                <div class="student-group">
+                                    <label>Student 2:</label>
+                                    <input type="text" id="student${groupNumber}_2" placeholder="Enter second student name" maxlength="50">
+                                </div>
+                                <div class="student-group">
+                                    <label>Student 3:</label>
+                                    <input type="text" id="student${groupNumber}_3" placeholder="Enter third student name" maxlength="50">
+                                </div>
+                            </div>
+                            <div class="action-buttons">
+                                <button class="btn btn-secondary" onclick="clearGroup(${groupNumber})" type="button">🗑️ Clear</button>
+                                <button class="btn btn-primary" onclick="submitGroup(${groupNumber})" type="button" id="submitBtn${groupNumber}">✅ Submit Group</button>
+                            </div>
+                        </div>
+                    </div>
+                `;
+            }
+        }
+
+        function renderGroups() {
+            const container = document.getElementById('groupsContainer');
+            let html = '';
+            
+            for (let i = 1; i <= 12; i++) {
+                html += createGroupHTML(i);
+            }
+            
+            container.innerHTML = html;
+            updateStats();
+        }
+
+        async function submitGroup(groupNumber) {
+            const projectName = document.getElementById(`project${groupNumber}`).value.trim();
+            const student1 = document.getElementById(`student${groupNumber}_1`).value.trim();
+            const student2 = document.getElementById(`student${groupNumber}_2`).value.trim();
+            const student3 = document.getElementById(`student${groupNumber}_3`).value.trim();
+            
+            // Validation
+            if (!projectName || !student1 || !student2 || !student3) {
+                showNotification('❌ Please fill all fields!', 'error');
+                return;
+            }
+
+            // Check for duplicate names
+            const students = [student1, student2, student3];
+            const uniqueStudents = [...new Set(students.map(s => s.toLowerCase()))];
+            if (uniqueStudents.length !== 3) {
+                showNotification('❌ All student names must be different!', 'error');
+                return;
+            }
+
+            // Disable submit button
+            const submitBtn = document.getElementById(`submitBtn${groupNumber}`);
+            submitBtn.disabled = true;
+            submitBtn.textContent = '⏳ Submitting...';
+
+            if (confirm(`Submit Group ${groupNumber}?\n\nProject: ${projectName}\nStudents: ${student1}, ${student2}, ${student3}\n\n⚠️ This cannot be changed after submission!`)) {
+                
+                groupsData[groupNumber] = {
+                    filled: true,
+                    projectName: projectName,
+                    students: [student1, student2, student3],
+                    timestamp: new Date().toISOString()
+                };
+
+                try {
+                    // Try to save to database first, fallback to localStorage
+                    if (isConnected) {
+                        await saveDataToDatabase();
+                        showNotification(`🎉 Group ${groupNumber} submitted successfully to database!`);
+                    } else {
+                        saveDataToLocalStorage();
+                        showNotification(`✅ Group ${groupNumber} saved locally! (Database unavailable)`);
+                    }
+                    
+                    renderGroups();
+                    
+                } catch (error) {
+                    console.error('Save failed:', error);
+                    saveDataToLocalStorage();
+                    showNotification(`⚠️ Saved locally due to database error`, 'error');
+                    renderGroups();
+                }
+            } else {
+                // Re-enable button if cancelled
+                submitBtn.disabled = false;
+                submitBtn.textContent = '✅ Submit Group';
+            }
+        }
+
+        function clearGroup(groupNumber) {
+            document.getElementById(`project${groupNumber}`).value = '';
+            document.getElementById(`student${groupNumber}_1`).value = '';
+            document.getElementById(`student${groupNumber}_2`).value = '';
+            document.getElementById(`student${groupNumber}_3`).value = '';
+            showNotification('🗑️ Group fields cleared');
+        }
+
+        function updateStats() {
+            const filled = Object.values(groupsData).filter(g => g.filled).length;
+            const available = 12 - filled;
+            const students = filled * 3;
+            
+            document.getElementById('filledGroups').textContent = filled;
+            document.getElementById('availableGroups').textContent = available;
+            document.getElementById('totalStudents').textContent = students;
+        }
+
+        // Initialize when page loads
+        document.addEventListener('DOMContentLoaded', function() {
+            initializeDatabase();
+        });
+
+        window.addEventListener('load', function() {
+            if (!groupsData || Object.keys(groupsData).length === 0) {
+                initializeDatabase();
+            }
+        });
+    </script>
+</body>
+</html>
